@@ -1,0 +1,79 @@
+x-db-settings: &db-settings
+  MINISHOP_DB_HOST: db
+  MINISHOP_DB_PORT: "5432"
+  MINISHOP_DB_NAME: minishop
+  MINISHOP_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-minishop}
+  MINISHOP_LAB_MODE: ${LAB_MODE:-1}
+
+services:
+  db:
+    image: postgres:17.11-bookworm@sha256:665dc7b37ac52a17e298511414c21d23ffa4e6a6ef6225b3e5d59c7afb35e994
+    command: [postgres, -c, log_error_verbosity=terse, -c, log_min_error_statement=panic]
+    environment:
+      POSTGRES_USER: minishop_provision
+      POSTGRES_DB: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/provision_password
+      TZ: UTC
+    secrets:
+      - provision_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -h, 127.0.0.1, -p, "5432", -U, minishop_provision, -d, postgres]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  bootstrap:
+    image: ${COMPOSE_PROJECT_NAME:-minishop}-runtime:local
+    pull_policy: never
+    command: [python, -m, app.bootstrap, provision]
+    environment:
+      <<: *db-settings
+      MINISHOP_DB_USER: minishop_owner
+      MINISHOP_DB_PASSWORD_FILE: /run/secrets/owner_password
+    secrets:
+      - provision_password
+      - owner_password
+      - runtime_password
+    depends_on:
+      db:
+        condition: service_healthy
+
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-minishop}-runtime:local
+    build:
+      context: .
+      target: runtime
+      args:
+        MINISHOP_REVISION: ${MINISHOP_REVISION:-unknown}
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    environment:
+      <<: *db-settings
+      MINISHOP_DB_USER: minishop_runtime
+      MINISHOP_DB_PASSWORD_FILE: /run/secrets/runtime_password
+    secrets:
+      - runtime_password
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, python, -c, "from urllib.request import urlopen; urlopen('http://127.0.0.1:8000/health/ready', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+      start_period: 2s
+    restart: unless-stopped
+
+volumes:
+  pgdata:
+
+secrets:
+  provision_password:
+    file: ${PROVISION_PASSWORD_FILE:-.secrets/minishop/provision}
+  owner_password:
+    file: ${OWNER_PASSWORD_FILE:-.secrets/minishop/owner}
+  runtime_password:
+    file: ${RUNTIME_PASSWORD_FILE:-.secrets/minishop/runtime}

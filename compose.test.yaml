@@ -1,0 +1,76 @@
+x-test-settings: &test-settings
+  MINISHOP_TEST_MODE: "1"
+  MINISHOP_COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-minishop-test}
+  HOME: /tmp
+  PYTEST_ADDOPTS: -p no:cacheprovider
+
+x-report-mount: &report-mount
+  type: bind
+  source: ${MINISHOP_REPORT_DIR:-./artifacts/minishop-test}
+  target: /reports
+x-report-user: &report-user "${MINISHOP_TEST_UID:-10001}:${MINISHOP_TEST_GID:-10001}"
+
+services:
+  bootstrap:
+    image: ${COMPOSE_PROJECT_NAME:-minishop-test}-test:local
+    user: *report-user
+    command: [coverage, run, --data-file=/reports/.coverage.bootstrap, -m, app.bootstrap, provision]
+    environment:
+      <<: *test-settings
+      MINISHOP_DB_NAME: minishop_test
+      MINISHOP_LAB_MODE: "1"
+    volumes:
+      - *report-mount
+    secrets:
+      - test_password
+
+  api:
+    image: ${COMPOSE_PROJECT_NAME:-minishop-test}-test:local
+    build:
+      target: test
+    user: *report-user
+    command: [coverage, run, --data-file=/reports/.coverage.api, -m, uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --no-access-log]
+    ports: !reset []
+    environment:
+      <<: *test-settings
+      MINISHOP_DB_NAME: minishop_test
+      MINISHOP_LAB_MODE: "1"
+    volumes:
+      - *report-mount
+
+  test:
+    profiles: [test]
+    image: ${COMPOSE_PROJECT_NAME:-minishop-test}-test:local
+    build:
+      context: .
+      target: test
+    user: *report-user
+    environment:
+      <<: *test-settings
+      MINISHOP_DB_HOST: db
+      MINISHOP_DB_PORT: "5432"
+      MINISHOP_DB_NAME: minishop_integration
+      MINISHOP_DB_USER: minishop_test
+      MINISHOP_DB_PASSWORD_FILE: /run/secrets/test_password
+    secrets:
+      - test_password
+    volumes:
+      - *report-mount
+
+  acceptance:
+    profiles: [test]
+    image: ${COMPOSE_PROJECT_NAME:-minishop-test}-acceptance:local
+    build:
+      context: .
+      target: acceptance
+    user: *report-user
+    environment:
+      <<: *test-settings
+      ACCEPTANCE_BASE_URL: http://api:8000
+      BROWSER_SMOKE: "1"
+    volumes:
+      - *report-mount
+
+secrets:
+  test_password:
+    file: ${TEST_PASSWORD_FILE:?Generate a dedicated test environment with scripts/init_env.py --test}

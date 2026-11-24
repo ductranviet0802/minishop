@@ -1,0 +1,47 @@
+{
+  "version": "lab-v1",
+  "products": [
+    {"key": "MUG", "id": "00000000-0000-4000-8000-000000000101", "sku": "MUG-01", "name": "Mini Shop Mug", "unitPrice": 80000, "currency": "VND"},
+    {"key": "NOTE", "id": "00000000-0000-4000-8000-000000000102", "sku": "NOTE-01", "name": "Mini Shop Notebook", "unitPrice": 45000, "currency": "VND"},
+    {"key": "PEN", "id": "00000000-0000-4000-8000-000000000103", "sku": "PEN-01", "name": "Mini Shop Pen", "unitPrice": 25000, "currency": "VND"},
+    {"key": "BAG", "id": "00000000-0000-4000-8000-000000000104", "sku": "BAG-01", "name": "Mini Shop Tote Bag", "unitPrice": 120000, "currency": "VND"}
+  ],
+  "customers": [
+    {"key": "LINH", "id": "00000000-0000-4000-8000-000000000201", "name": "Linh Nguyen", "email": "linh.seed@example.com", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "AN", "id": "00000000-0000-4000-8000-000000000202", "name": "An Tran", "email": "an.seed@example.com", "createdAt": "2026-01-01T00:00:00Z"}
+  ],
+  "carts": [
+    {"key": "CHAIN_A_CART", "id": "00000000-0000-4000-8000-000000000301", "customer": "LINH", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "CHAIN_C_CART", "id": "00000000-0000-4000-8000-000000000302", "customer": "AN", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "SINGLE_GET_CART", "id": "00000000-0000-4000-8000-000000000303", "customer": "LINH", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "SINGLE_PUT_CART", "id": "00000000-0000-4000-8000-000000000304", "customer": "LINH", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "SINGLE_CHECKOUT_CART", "id": "00000000-0000-4000-8000-000000000305", "customer": "AN", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "SINGLE_READ_ORDER_CART", "id": "00000000-0000-4000-8000-000000000306", "customer": "LINH", "status": "CHECKED_OUT", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "SINGLE_CANCEL_CART", "id": "00000000-0000-4000-8000-000000000307", "customer": "AN", "status": "CHECKED_OUT", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "EMPTY_CART", "id": "00000000-0000-4000-8000-000000000308", "customer": "AN", "status": "OPEN", "createdAt": "2026-01-01T00:00:00Z"},
+    {"key": "ALREADY_CANCELLED_CART", "id": "00000000-0000-4000-8000-000000000309", "customer": "LINH", "status": "CHECKED_OUT", "createdAt": "2026-01-01T00:00:00Z"}
+  ],
+  "cartItems": [
+    {"cart": "CHAIN_C_CART", "product": "MUG", "quantity": 1, "unitPrice": 80000},
+    {"cart": "CHAIN_C_CART", "product": "NOTE", "quantity": 2, "unitPrice": 45000},
+    {"cart": "SINGLE_GET_CART", "product": "BAG", "quantity": 2, "unitPrice": 120000},
+    {"cart": "SINGLE_PUT_CART", "product": "NOTE", "quantity": 1, "unitPrice": 45000},
+    {"cart": "SINGLE_CHECKOUT_CART", "product": "MUG", "quantity": 1, "unitPrice": 80000},
+    {"cart": "SINGLE_CHECKOUT_CART", "product": "PEN", "quantity": 2, "unitPrice": 25000},
+    {"cart": "SINGLE_READ_ORDER_CART", "product": "MUG", "quantity": 2, "unitPrice": 80000},
+    {"cart": "SINGLE_CANCEL_CART", "product": "NOTE", "quantity": 2, "unitPrice": 45000},
+    {"cart": "SINGLE_CANCEL_CART", "product": "PEN", "quantity": 1, "unitPrice": 25000},
+    {"cart": "ALREADY_CANCELLED_CART", "product": "BAG", "quantity": 1, "unitPrice": 120000}
+  ],
+  "orders": [
+    {"key": "SINGLE_READ_ORDER", "id": "00000000-0000-4000-8000-000000000401", "cart": "SINGLE_READ_ORDER_CART", "customer": "LINH", "status": "PLACED", "totalAmount": 160000, "currency": "VND", "createdAt": "2026-01-01T00:10:00Z", "cancelledAt": null},
+    {"key": "SINGLE_CANCEL_ORDER", "id": "00000000-0000-4000-8000-000000000402", "cart": "SINGLE_CANCEL_CART", "customer": "AN", "status": "PLACED", "totalAmount": 115000, "currency": "VND", "createdAt": "2026-01-01T00:10:00Z", "cancelledAt": null},
+    {"key": "ALREADY_CANCELLED_ORDER", "id": "00000000-0000-4000-8000-000000000403", "cart": "ALREADY_CANCELLED_CART", "customer": "LINH", "status": "CANCELLED", "totalAmount": 120000, "currency": "VND", "createdAt": "2026-01-01T00:10:00Z", "cancelledAt": "2026-01-01T00:15:00Z"}
+  ],
+  "orderItems": [
+    {"order": "SINGLE_READ_ORDER", "product": "MUG", "sku": "MUG-01", "name": "Mini Shop Mug", "quantity": 2, "unitPrice": 80000},
+    {"order": "SINGLE_CANCEL_ORDER", "product": "NOTE", "sku": "NOTE-01", "name": "Mini Shop Notebook", "quantity": 2, "unitPrice": 45000},
+    {"order": "SINGLE_CANCEL_ORDER", "product": "PEN", "sku": "PEN-01", "name": "Mini Shop Pen", "quantity": 1, "unitPrice": 25000},
+    {"order": "ALREADY_CANCELLED_ORDER", "product": "BAG", "sku": "BAG-01", "name": "Mini Shop Tote Bag", "quantity": 1, "unitPrice": 120000}
+  ]
+}

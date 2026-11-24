@@ -1,0 +1,4 @@
+app/static/swagger/* -text
+# Vendored minified distributions are diffed as binaries.
+app/static/swagger/swagger-ui-bundle.js -diff
+app/static/swagger/swagger-ui.css -diff
