@@ -15,6 +15,12 @@ curl --fail --silent --show-error http://127.0.0.1:8000/health/ready
 
 Open <http://localhost:8000/docs> and select **Try it out** on an operation. The raw contract is at <http://localhost:8000/openapi.json>. All exercise paths start with `/api/v1`. The API binds to host loopback and PostgreSQL connects through the Compose network. See the [VPS runbook](docs/vps.md) for access, upgrades, backups, and resets.
 
+Use the [Vietnamese software requirements specification](docs/srs-minishop.md) for acceptance criteria, ISTQB test design examples, and requirements-to-test traceability.
+
+## Deploy to Vercel
+
+See the [Vercel runbook](docs/vercel.md) to prepare a hosted PostgreSQL database and deploy a preview with Swagger UI.
+
 ## Standalone exercises
 
 The [lab-v1 manifest](app/fixtures/lab-v1.json) assigns fixed UUIDs to the aliases below. Copy the matching row's `id` into the request. Swagger fills these IDs through the example selector. Use a fresh email each time you practice creating a customer.

@@ -1,0 +1,8 @@
+/*
+!/app
+!/app/**
+!/.python-version
+!/requirements.txt
+!/vercel.json
+**/__pycache__/
+**/*.py[cod]
