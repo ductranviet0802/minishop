@@ -3,6 +3,7 @@
 !.env.example
 .secrets/
 .minishop/
+.vercel/
 .venv/
 __pycache__/
 *.py[cod]
@@ -12,3 +13,24 @@ __pycache__/
 .coverage.*
 *.dump
 artifacts/
+
+# Frontend / Node
+node_modules/
+dist/
+coverage/
+htmlcov/
+*.tsbuildinfo
+playwright-report/
+test-results/
+
+# Python tooling
+.mypy_cache/
+
+# Logs, editors, OS
+*.log
+.DS_Store
+.idea/
+.vscode/
+
+# Local-only frontend planning bundle (hash-bound release, absolute local paths)
+docs/frontend/

@@ -1,3 +1,5 @@
+# Normalize text files to LF in the repo and on checkout (Dockerfile/CI run on Linux).
+* text=auto eol=lf
 app/static/swagger/* -text
 # Vendored minified distributions are diffed as binaries.
 app/static/swagger/swagger-ui-bundle.js -diff
