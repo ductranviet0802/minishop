@@ -83,9 +83,21 @@ def _constraint_name(error: IntegrityError) -> str | None:
 
 
 def create_customer(session: Session, name: str, email: str) -> dict:
+    name = name.strip()
+    if not 1 <= len(name) <= 100:
+        raise DomainError(
+            422,
+            "VALIDATION_ERROR",
+            "Request validation failed",
+            details=({
+                "location": ["body", "name"],
+                "message": "Name must contain 1 to 100 characters after trimming.",
+            },),
+        )
+
     try:
         with session.begin():
-            customer = Customer(name=name.strip(), email=email.strip().lower())
+            customer = Customer(name=name, email=email.strip().lower())
             session.add(customer)
             session.flush()
             return _customer_data(customer)
