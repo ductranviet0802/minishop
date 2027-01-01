@@ -34,6 +34,7 @@ The [lab-v1 manifest](app/fixtures/lab-v1.json) assigns fixed UUIDs to the alias
 | `POST /carts` | `{"customerId":"<AN id>"}` | 201 with an OPEN cart, no items, and zero total. |
 | `GET /carts/{cartId}` | SINGLE_GET_CART | 200 with two BAG items in one line and a 240,000 VND total. |
 | `PUT /carts/{cartId}/items/{productId}` | SINGLE_PUT_CART, NOTE, `{"quantity":3}` | 200 with one line, quantity 3, and 135,000 VND. Repeat to verify the same result. |
+| `DELETE /carts/{cartId}/items/{productId}` | CHAIN_C_CART, NOTE | 200 with 1 MUG and 80,000 VND. Repeat for 404 `CART_ITEM_NOT_FOUND`. Reset before chain C. |
 | `POST /orders` | `{"cartId":"<SINGLE_CHECKOUT_CART id>"}` | 201 with a PLACED order, 1 MUG, 2 PEN, and 130,000 VND. EMPTY_CART gives 409 `CART_EMPTY`. |
 | `GET /orders/{orderId}` | SINGLE_READ_ORDER | 200 with a PLACED order, 2 MUG, 160,000 VND, and `cancelledAt: null`. |
 | `POST /orders/{orderId}/cancel` | SINGLE_CANCEL_ORDER | 200 with a CANCELLED order, `cancelledAt`, and its original 115,000 VND total. ALREADY_CANCELLED_ORDER gives 409 `ORDER_ALREADY_CANCELLED`. |

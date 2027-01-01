@@ -79,3 +79,22 @@ def set_cart_item(
     session: DatabaseSession,
 ):
     return services.set_cart_item(session, cartId, productId, body.quantity)
+
+
+@router.delete(
+    "/{cartId}/items/{productId}",
+    operation_id="deleteCartItem",
+    response_model=Cart,
+    responses=errors(404, 409, 422),
+    description=(
+        "Remove the entire product line from an OPEN cart and return the updated cart. "
+        "A missing cart returns CART_NOT_FOUND, a missing line returns CART_ITEM_NOT_FOUND, "
+        "and a checked-out cart returns CART_ALREADY_CHECKED_OUT."
+    ),
+)
+def delete_cart_item(
+    cartId: Annotated[UUID, fixture_path("carts", "CHAIN_C_CART")],
+    productId: Annotated[UUID, fixture_path("products", "NOTE", "MUG")],
+    session: DatabaseSession,
+):
+    return services.delete_cart_item(session, cartId, productId)

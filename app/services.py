@@ -1,7 +1,7 @@
 from collections.abc import Iterable
 from uuid import UUID
 
-from sqlalchemy import select, update
+from sqlalchemy import delete, select, update
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -203,6 +203,19 @@ def set_cart_item(
                 set_={"quantity": cart_item.excluded.quantity},
             )
         )
+        return get_cart(session, cart_id)
+
+
+def delete_cart_item(session: Session, cart_id: UUID, product_id: UUID) -> dict:
+    with session.begin():
+        _lock_open_cart(session, cart_id)
+        statement = (
+            delete(CartItem)
+            .where(CartItem.cart_id == cart_id, CartItem.product_id == product_id)
+            .returning(CartItem.product_id)
+        )
+        if session.scalar(statement) is None:
+            raise DomainError(404, "CART_ITEM_NOT_FOUND", "Cart item was not found.")
         return get_cart(session, cart_id)
 
 
