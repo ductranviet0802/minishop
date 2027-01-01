@@ -17,7 +17,7 @@ def test_openapi_is_valid_and_has_exact_operations():
     }
     assert all(path.startswith(API_PREFIX + "/") for path in spec["paths"])
     assert found.keys() == OPERATIONS.keys()
-    assert len({operation["operationId"] for operation in found.values()}) == 10
+    assert len({operation["operationId"] for operation in found.values()}) == len(OPERATIONS)
     for key, (operation_id, tag, success, *errors) in OPERATIONS.items():
         operation = found[key]
         assert operation["operationId"] == operation_id

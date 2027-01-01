@@ -39,6 +39,38 @@ def test_read_seeded_populated_and_checked_out_carts(api, seeded):
     error(api.get(f"/carts/{BAD_ID}"), 422, "VALIDATION_ERROR")
 
 
+def test_delete_cart_item_and_last_line(api, seeded):
+    # Chain C needs its seeded cart intact for checkout and cancellation.
+    note = seeded("products", "NOTE")["id"]
+    mug = seeded("products", "MUG")["id"]
+    initial = new_cart(api, seeded("customers", "AN")["id"], mug)
+    path = f"/carts/{initial['cartId']}"
+    full = json_response(api.put(f"{path}/items/{note}", json={"quantity": 2}))
+    assert (full["status"], full["totalAmount"]) == ("OPEN", 170_000)
+
+    cart = json_response(api.delete(f"{path}/items/{note}"))
+    assert cart == initial
+    assert [(item["productId"], item["quantity"]) for item in cart["items"]] == [(mug, 1)]
+    assert cart["totalAmount"] == 80_000
+    assert json_response(api.get(path)) == cart
+    error(api.delete(f"{path}/items/{note}"), 404, "CART_ITEM_NOT_FOUND")
+    assert json_response(api.get(path)) == cart
+
+    empty = json_response(api.delete(f"{path}/items/{mug}"))
+    assert empty["items"] == []
+    assert empty["totalAmount"] == 0
+    assert json_response(api.get(path)) == empty
+
+
+def test_delete_cart_item_errors(api, seeded):
+    closed = seeded("carts", "SINGLE_READ_ORDER_CART")["id"]
+    mug = seeded("products", "MUG")["id"]
+    error(api.delete(f"/carts/{closed}/items/{mug}"), 409, "CART_ALREADY_CHECKED_OUT")
+    error(api.delete(f"/carts/{MISSING_ID}/items/{mug}"), 404, "CART_NOT_FOUND")
+    error(api.delete(f"/carts/{BAD_ID}/items/{mug}"), 422, "VALIDATION_ERROR")
+    error(api.delete(f"/carts/{closed}/items/{BAD_ID}"), 422, "VALIDATION_ERROR")
+
+
 def test_put_add_update_repeat_and_read(api, seeded):
     note = seeded("products", "NOTE")
     mug = seeded("products", "MUG")

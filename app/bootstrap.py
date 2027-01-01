@@ -132,6 +132,7 @@ def grant_runtime_tables(connection: Connection) -> None:
         "TO minishop_runtime"
     )
     connection.execute("GRANT UPDATE ON public.carts, public.cart_items, public.orders TO minishop_runtime")
+    connection.execute("GRANT DELETE ON public.cart_items TO minishop_runtime")
     connection.execute(
         "REVOKE ALL ON public.alembic_version, public.fixture_seed_history FROM minishop_runtime"
     )

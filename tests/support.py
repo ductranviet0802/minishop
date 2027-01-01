@@ -15,6 +15,9 @@ OPERATIONS = {
     ("put", "/carts/{cartId}/items/{productId}"): (
         "setCartItem", "Carts", 200, 404, 409, 422,
     ),
+    ("delete", "/carts/{cartId}/items/{productId}"): (
+        "deleteCartItem", "Carts", 200, 404, 409, 422,
+    ),
     ("post", "/orders"): ("createOrder", "Orders", 201, 404, 409, 422),
     ("get", "/orders/{orderId}"): ("getOrder", "Orders", 200, 404, 422),
     ("post", "/orders/{orderId}/cancel"): ("cancelOrder", "Orders", 200, 404, 409, 422),
